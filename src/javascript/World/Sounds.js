@@ -254,6 +254,13 @@ export default class Sounds
 
             this.engine.progress += (progress - this.engine.progress) * this.engine[progress > this.engine.progress ? 'progressEasingUp' : 'progressEasingDown']
 
+            // Howler queues calls made before the file is loaded; queuing one per
+            // frame overflows the stack when it finally loads
+            if(this.engine.sound.state() !== 'loaded')
+            {
+                return
+            }
+
             // Rate
             const rateAmplitude = this.engine.rate.max - this.engine.rate.min
             this.engine.sound.rate(this.engine.rate.min + rateAmplitude * this.engine.progress)

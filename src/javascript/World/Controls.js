@@ -29,6 +29,13 @@ export default class Controls extends EventEmitter
         this.actions.brake = false
         this.actions.boost = false
 
+        // Analog input (VR controllers). When active, Physics uses these
+        // values for proportional throttle and steering.
+        this.analog = {}
+        this.analog.active = false
+        this.analog.power = 1 // 0..1 throttle / reverse strength
+        this.analog.steer = 0 // -1 (left) .. 1 (right)
+
         document.addEventListener('visibilitychange', () =>
         {
             if(!document.hidden)

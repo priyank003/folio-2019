@@ -49,6 +49,11 @@ void main() {
     #include <skinning_vertex>
     #include <displacementmap_vertex>
 
+    // Instancing (used in VR to batch repeated props like bricks)
+    #ifdef USE_INSTANCING
+        transformed = (instanceMatrix * vec4(transformed, 1.0)).xyz;
+    #endif
+
     // Custom start
     vec4 worldNormal = modelMatrix * vec4(normal, 1.0);
 

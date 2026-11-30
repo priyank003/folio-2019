@@ -2,6 +2,7 @@ import * as THREE from 'three'
 
 import ProjectBoardMaterial from '../../Materials/ProjectBoard.js'
 import gsap from 'gsap'
+import openLink from '../../Utils/openLink.js'
 
 export default class Project
 {
@@ -194,7 +195,7 @@ export default class Project
         })
         this.floor.area.on('interact', () =>
         {
-            window.open(this.link.href, '_blank')
+            openLink(this.link.href)
         })
 
         // Area label

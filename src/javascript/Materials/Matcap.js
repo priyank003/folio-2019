@@ -3,6 +3,18 @@ import * as THREE from 'three'
 import shaderFragment from '../../shaders/matcap/fragment.glsl'
 import shaderVertex from '../../shaders/matcap/vertex.glsl'
 
+/**
+ * Shared across every matcap material.
+ * Matcaps are view dependent: in a headset the shading would swim every time
+ * the head turns or tilts. In VR the XR layer sets uMatcapFixed to 1 and the
+ * shading is computed from a fixed virtual camera (the original isometric
+ * angle), so the world keeps the exact look of the website and stays stable.
+ */
+export const matcapSharedUniforms = {
+    uMatcapFixed: { value: 0 },
+    uMatcapViewMatrix: { value: new THREE.Matrix3() }
+}
+
 export default function()
 {
     const uniforms = {
@@ -19,7 +31,9 @@ export default function()
         uIndirectAngleStrength: { value: null },
         uIndirectAngleOffset: { value: null },
         uIndirectAnglePower: { value: null },
-        uIndirectColor: { value: null }
+        uIndirectColor: { value: null },
+        uMatcapFixed: matcapSharedUniforms.uMatcapFixed,
+        uMatcapViewMatrix: matcapSharedUniforms.uMatcapViewMatrix
     }
 
     const extensions = {

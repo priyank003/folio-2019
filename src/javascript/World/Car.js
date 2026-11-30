@@ -351,18 +351,24 @@ export default class Car
         this.klaxon = {}
         this.klaxon.lastTime = this.time.elapsed
 
+        // Honk (also used by VR controllers)
+        this.honk = () =>
+        {
+            if(this.time.elapsed - this.klaxon.lastTime > 400)
+            {
+                this.physics.car.jump(false, 150)
+                this.klaxon.lastTime = this.time.elapsed
+            }
+
+            this.sounds.play(Math.random() < 0.002 ? 'carHorn2' : 'carHorn1')
+        }
+
         window.addEventListener('keydown', (_event) =>
         {
             // Play horn sound
             if(_event.code === 'KeyH')
             {
-                if(this.time.elapsed - this.klaxon.lastTime > 400)
-                {
-                    this.physics.car.jump(false, 150)
-                    this.klaxon.lastTime = this.time.elapsed
-                }
-
-                this.sounds.play(Math.random() < 0.002 ? 'carHorn2' : 'carHorn1')
+                this.honk()
             }
 
             // Rain horns

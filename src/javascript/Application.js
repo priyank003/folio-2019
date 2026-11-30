@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import * as dat from 'dat.gui'
+import gsap from 'gsap'
 
 import Sizes from './Utils/Sizes.js'
 import Time from './Utils/Time.js'
@@ -7,6 +8,7 @@ import World from './World/index.js'
 import Resources from './Resources.js'
 import Camera from './Camera.js'
 import ThreejsJourney from './ThreejsJourney.js'
+import XRApp from './XR/XRApp.js'
 
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js'
@@ -37,6 +39,56 @@ export default class Application
         this.setWorld()
         this.setTitle()
         this.setThreejsJourney()
+        this.setXR()
+        this.setLoop()
+    }
+
+    /**
+     * Set loop
+     * One loop for desktop and VR. GSAP is ticked from here too because
+     * window.requestAnimationFrame does not run during an immersive session.
+     */
+    setLoop()
+    {
+        gsap.ticker.remove(gsap.updateRoot)
+
+        this.renderer.setAnimationLoop((_timestamp, _frame) =>
+        {
+            gsap.updateRoot(performance.now() / 1000)
+
+            const presenting = this.xr && this.xr.isPresenting
+
+            if(presenting)
+            {
+                this.xr.preUpdate(_frame)
+            }
+
+            this.time.tick()
+
+            if(presenting)
+            {
+                this.xr.postUpdate(_frame)
+                this.xr.render()
+            }
+        })
+    }
+
+    /**
+     * Set XR (Meta Quest VR mode)
+     */
+    setXR()
+    {
+        this.xr = new XRApp({
+            application: this,
+            config: this.config,
+            renderer: this.renderer,
+            scene: this.scene,
+            time: this.time,
+            world: this.world,
+            resources: this.resources,
+            camera: this.camera,
+            debug: this.debug
+        })
     }
 
     /**
@@ -84,6 +136,7 @@ export default class Application
         this.renderer = new THREE.WebGLRenderer({
             canvas: this.$canvas,
             alpha: true,
+            antialias: true, // Needed for MSAA on the WebXR layer (no jaggies in headset)
             powerPreference: 'high-performance'
         })
         // this.renderer.setClearColor(0x414141, 1)
@@ -197,7 +250,12 @@ export default class Application
             this.passes.horizontalBlurPass.enabled = this.passes.horizontalBlurPass.material.uniforms.uStrength.value.x > 0
             this.passes.verticalBlurPass.enabled = this.passes.verticalBlurPass.material.uniforms.uStrength.value.y > 0
 
-            // Renderer
+            // Renderer (VR renders separately, without post-processing)
+            if(this.xr && this.xr.isPresenting)
+            {
+                return
+            }
+
             this.passes.composer.render()
             // this.renderer.domElement.style.background = 'black'
             // this.renderer.render(this.scene, this.camera.instance)

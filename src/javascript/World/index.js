@@ -71,7 +71,8 @@ export default class World
         this.setZones()
         this.setObjects()
         this.setCar()
-        this.areas.car = this.car
+        this.setSubject()
+        this.areas.car = this.subject
         this.setTiles()
         this.setWalls()
         this.setSections()
@@ -395,6 +396,22 @@ export default class World
             config: this.config
         })
         this.container.add(this.car.container)
+    }
+
+    /**
+     * What areas test against: the car by default, or the VR player when
+     * walking on foot (the XR layer sets `subject.override`).
+     */
+    setSubject()
+    {
+        this.subject = {}
+        this.subject.position = new THREE.Vector3()
+        this.subject.override = null
+
+        this.time.on('tick', () =>
+        {
+            this.subject.position.copy(this.subject.override ? this.subject.override : this.car.position)
+        })
     }
 
     setSections()

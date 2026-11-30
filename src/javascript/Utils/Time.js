@@ -4,6 +4,9 @@ export default class Time extends EventEmitter
 {
     /**
      * Constructor
+     * The loop is driven externally (renderer.setAnimationLoop) so the same
+     * tick runs on desktop and inside a WebXR session, where window
+     * requestAnimationFrame is not called.
      */
     constructor()
     {
@@ -15,7 +18,6 @@ export default class Time extends EventEmitter
         this.delta = 16
 
         this.tick = this.tick.bind(this)
-        this.tick()
     }
 
     /**
@@ -23,8 +25,6 @@ export default class Time extends EventEmitter
      */
     tick()
     {
-        this.ticker = window.requestAnimationFrame(this.tick)
-
         const current = Date.now()
 
         this.delta = current - this.current
@@ -44,6 +44,6 @@ export default class Time extends EventEmitter
      */
     stop()
     {
-        window.cancelAnimationFrame(this.ticker)
+        this.stopped = true
     }
 }

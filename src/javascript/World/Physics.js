@@ -476,7 +476,17 @@ export default class Physics
                 }
             }
 
-            if(!this.controls.touch || !this.controls.touch.joystick.active)
+            if(this.controls.analog.active)
+            {
+                // Proportional steering from a thumbstick, rate limited so
+                // the wheels turn smoothly like with the keyboard
+                const steerStrength = this.time.delta * this.car.options.controlsSteeringSpeed * 1.5
+                const targetSteering = this.controls.analog.steer * this.car.options.controlsSteeringMax
+                const steeringDelta = targetSteering - this.car.steering
+
+                this.car.steering += Math.sign(steeringDelta) * Math.min(Math.abs(steeringDelta), steerStrength)
+            }
+            else if(!this.controls.touch || !this.controls.touch.joystick.active)
             {
                 const steerStrength = this.time.delta * this.car.options.controlsSteeringSpeed
 
@@ -524,7 +534,7 @@ export default class Physics
              * Accelerate
              */
             const accelerationSpeed = this.controls.actions.boost ? this.car.options.controlsAcceleratingSpeedBoost : this.car.options.controlsAcceleratingSpeed
-            const accelerateStrength = 17 * accelerationSpeed
+            const accelerateStrength = 17 * accelerationSpeed * (this.controls.analog.active ? this.controls.analog.power : 1)
             const controlsAcceleratinMaxSpeed = this.controls.actions.boost ? this.car.options.controlsAcceleratinMaxSpeedBoost : this.car.options.controlsAcceleratinMaxSpeed
 
             // Accelerate up

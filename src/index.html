@@ -37,11 +37,16 @@
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=block" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Roboto+Condensed:wght@700&display=block" rel="stylesheet">
 </head>
 <body>
 
     <canvas class="canvas js-canvas"></canvas>
+
+    <button class="vr-button js-vr-button" type="button" hidden disabled>
+        <span class="vr-icon" aria-hidden="true"></span>
+        <span class="js-vr-label">Loading VR…</span>
+    </button>
 
     <div class="threejs-journey is-hover-none js-threejs-journey">
         <div class="message js-message">

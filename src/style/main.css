@@ -266,3 +266,52 @@ html
     transform-origin: 100% 0;
     opacity: 0.2;
 }
+/* VR (Meta Quest) */
+.vr-button
+{
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 26px 14px 20px;
+    transform: translateX(-50%);
+    border: none;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #f5883c;
+    font-family: 'Comic Neue', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    box-shadow: 0 6px 24px rgba(166, 72, 15, 0.35);
+    cursor: pointer;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.vr-button[hidden]
+{
+    display: none;
+}
+
+.vr-button:hover:not(:disabled)
+{
+    transform: translateX(-50%) scale(1.05);
+}
+
+.vr-button:disabled
+{
+    opacity: 0.6;
+    cursor: default;
+}
+
+.vr-button .vr-icon
+{
+    width: 30px;
+    height: 18px;
+    border-radius: 6px 6px 9px 9px;
+    background: #f5883c;
+    -webkit-mask: radial-gradient(circle at 30% 55%, transparent 4px, #000 5px) left / 50% 100% no-repeat, radial-gradient(circle at 70% 55%, transparent 4px, #000 5px) right / 50% 100% no-repeat;
+    mask: radial-gradient(circle at 30% 55%, transparent 4px, #000 5px) left / 50% 100% no-repeat, radial-gradient(circle at 70% 55%, transparent 4px, #000 5px) right / 50% 100% no-repeat;
+}

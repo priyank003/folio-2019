@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import openLink from '../../Utils/openLink.js'
 
 export default class InformationSection
 {
@@ -123,7 +124,7 @@ export default class InformationSection
             })
             item.area.on('interact', () =>
             {
-                window.open(_option.href, '_blank')
+                openLink(_option.href)
             })
 
             // Texture

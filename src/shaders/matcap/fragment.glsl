@@ -17,6 +17,8 @@ uniform float uIndirectAngleStrength;
 uniform float uIndirectAngleOffset;
 uniform float uIndirectAnglePower;
 uniform vec3 uIndirectColor;
+uniform float uMatcapFixed;
+uniform mat3 uMatcapViewMatrix;
 
 varying vec3 vWorldPosition;
 // Custom end
@@ -57,9 +59,18 @@ void main() {
     #include <normal_fragment_maps>
 
     vec3 viewDir = normalize( vViewPosition );
+    vec3 matcapNormal = normal;
+
+    // VR: shade from a fixed virtual camera so lighting does not follow the head
+    if(uMatcapFixed > 0.5)
+    {
+        matcapNormal = normalize(uMatcapViewMatrix * inverseTransformDirection(normal, viewMatrix));
+        viewDir = vec3(0.0, 0.0, 1.0);
+    }
+
     vec3 x = normalize( vec3( viewDir.z, 0.0, - viewDir.x ) );
     vec3 y = cross( viewDir, x );
-    vec2 uv = vec2( dot( x, normal ), dot( y, normal ) ) * 0.495 + 0.5; // 0.495 to remove artifacts caused by undersized matcap disks
+    vec2 uv = vec2( dot( x, matcapNormal ), dot( y, matcapNormal ) ) * 0.495 + 0.5; // 0.495 to remove artifacts caused by undersized matcap disks
 
     #ifdef USE_MATCAP
 
